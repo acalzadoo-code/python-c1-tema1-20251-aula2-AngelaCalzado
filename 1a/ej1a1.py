@@ -24,11 +24,22 @@ def get_user_ip():
         None: Si ocurre un error en la petición
     """
     # Completa esta función para:
-    # 1. Realizar una petición GET a la URL https://api.ipify.org (sin parámetros)
-    # 2. Verificar si la petición fue exitosa (código 200)
-    # 3. Devolver el texto de la respuesta directamente (contiene la IP)
-    # 4. Devolver None si hay algún error
-    pass
+    try:
+        # 1. Realizar una petición GET a la URL https://api.ipify.org (sin parámetros)
+        response = requests.get("https://api.ipify.org")
+        # 2. Verificar si la petición fue exitosa (código 200)
+        if response.status_code == 200:
+        # 3. Devolver el texto de la respuesta directamente (contiene la IP)
+            return response.text
+        # 4. Devolver None si hay algún error
+        else:
+            return None
+        
+    # Capturar excepciones    
+    except Exception as e:
+        print(f"Error al realizar la petición GET: {e}")
+        return None
+    
 
 if __name__ == "__main__":
     # Ejemplo de uso de la función

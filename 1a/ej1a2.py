@@ -24,12 +24,21 @@ def get_user_ip_json():
         None: Si ocurre un error en la petición
     """
     # Completa esta función para:
-    # 1. Realizar una petición GET a la URL https://api.ipify.org?format=json
-    # 2. Verificar si la petición fue exitosa (código 200)
-    # 3. Convertir la respuesta a formato JSON
-    # 4. Extraer y devolver la IP del campo "ip" del objeto JSON
+    try:
+        # 1. Realizar una petición GET a la URL https://api.ipify.org?format=json
+        response = requests.get("https://api.ipify.org?format=json")
+        # 2. Verificar si la petición fue exitosa (código 200)
+        if response.status_code == 200:
+        # 3. Convertir la respuesta a formato JSON
+            data = response.json()
+        # 4. Extraer y devolver la IP del campo "ip" del objeto JSON
+            return data["ip"]
+        else: 
+            return None
     # 5. Devolver None si hay algún error
-    pass
+    except Exception as e:
+        print(f"Error al realizar la petición GET: {e}")
+        return None
 
 def get_response_info():
     """
@@ -37,18 +46,36 @@ def get_response_info():
     
     Returns:
         dict: Diccionario con información de la respuesta (tipo de contenido,
-              tiempo de respuesta, tamaño de la respuesta)
+            tiempo de respuesta, tamaño de la respuesta)
         None: Si ocurre un error en la petición
     """
     # Completa esta función para:
-    # 1. Realizar una petición GET a la URL https://api.ipify.org?format=json
-    # 2. Verificar si la petición fue exitosa (código 200)
-    # 3. Crear y devolver un diccionario con:
-    #    - 'content_type': El tipo de contenido de la respuesta
-    #    - 'elapsed_time': El tiempo que tardó la petición (en milisegundos)
-    #    - 'response_size': El tamaño de la respuesta en bytes
+    try:
+        # 1. Realizar una petición GET a la URL https://api.ipify.org?format=json
+        response = requests.get("https://api.ipify.org?format=json")
+        # 2. Verificar si la petición fue exitosa (código 200)
+        if response.status_code == 200:
+        # 3. Crear y devolver un diccionario con:
+            # Generamos el diccionario vacío
+            dictionary = {}
+        #    - 'content_type': El tipo de contenido de la respuesta
+            content_type = response.headers["Content-Type"]
+            dictionary["content_type"] = content_type
+        #    - 'elapsed_time': El tiempo que tardó la petición (en milisegundos)
+            elapsed_time = response.elapsed.total_seconds() * 1000
+            dictionary["elapsed_time"] = elapsed_time
+        #    - 'response_size': El tamaño de la respuesta en bytes
+            response_size = len(response.content)
+            dictionary["response_size"] = response_size
+            
+            return dictionary
+        
+        else:
+            return None
     # 4. Devolver None si hay algún error
-    pass
+    except Exception as e:
+            print(f"Error al realizar la petición GET: {e}")
+            return None
 
 if __name__ == "__main__":
     # Ejemplo de uso de las funciones

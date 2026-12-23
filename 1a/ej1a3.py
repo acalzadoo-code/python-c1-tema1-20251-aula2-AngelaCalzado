@@ -37,8 +37,28 @@ class MyHTTPRequestHandler(BaseHTTPRequestHandler):
         """
         # Implementa aquí la lógica para responder a las peticiones GET
         # 1. Verifica la ruta solicitada (self.path)
-        # 2. Si la ruta es "/ip", envía una respuesta 200 con la IP del cliente en formato JSON
-        # 3. Si la ruta es cualquier otra, envía una respuesta 404
+        if self.path == "/ip":
+            # 2. Si la ruta es "/ip", envía una respuesta 200 con la IP del cliente en formato JSON
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            
+            # Obtenemos la ip del cliente
+            client_ip = self._get_client_ip()
+            
+            # Generamos un diccionario ("ip": ip del cliente)
+            diccionario = {"ip": client_ip}
+            
+            # Convertir diccionario a json
+            response_json = json.dumps(diccionario)
+            
+            # Enviar la respuesta (necesita bytes)
+            self.wfile.write(response_json.encode("utf-8"))
+            
+        else:
+            # Si la ruta es cualquier otra, envía una respuesta 404
+            self.send_response(404)
+            self.end_headers()
 
         # PISTA: Para obtener la IP del cliente puedes usar el método auxiliar _get_client_ip()
         pass
@@ -55,9 +75,20 @@ class MyHTTPRequestHandler(BaseHTTPRequestHandler):
         """
         # Implementa aquí la lógica para extraer la IP del cliente
         # 1. Verifica si existe el encabezado 'X-Forwarded-For' (común en servidores con proxy)
+        if self.headers.get("X-Forwarded-For"):
+            # Obtener el contenido del encabezado
+            forwarded_for = self.headers.get("X-Forwarded-For")
+            # Separar las direcciones ip por comas
+            ips = forwarded_for.split(",")
+            # Obtener la primera ip y eliminar espacios
+            return ips[0].strip()
         # 2. Si no existe, verifica otros encabezados comunes como 'X-Real-IP'
+        elif self.headers.get("X-Real-IP"):
+            # Obtener el contenido del encabezado
+            return self.headers.get("X-Real-IP")
         # 3. Como último recurso, utiliza self.client_address[0]
-        pass
+        else:
+            return self.client_address[0]
 
 
 def create_server(host="localhost", port=8000):
