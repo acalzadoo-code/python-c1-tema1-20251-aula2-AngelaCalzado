@@ -34,10 +34,29 @@ def get_nonexistent_resource():
 
     # Completa esta función para:
     # 1. Realizar la petición GET a la URL proporcionada
+    try:
+        response = requests.get(url)
     # 2. Capturar la excepción o error HTTP (no interrumpir la ejecución)
-    # 3. Extraer la información solicitada del error
-    # 4. Devolver un diccionario con la información del error
-    pass
+        response.raise_for_status()
+    except requests.exceptions.HTTPError as e:
+        # 3. Extraer la información solicitada del error
+        error_info = {
+        "status_code": response.status_code,
+        "error_message": response.text or str(e),
+        "requested_url": response.url
+    }
+        # 4. Devolver un diccionario con la información del error
+        return error_info
+    
+    # Captura otros errores que no se han contemplado específicamente.
+    except Exception as e:
+        error_info = {
+            "status_code": None,
+            "error_message": str(e),
+            "requested_url": url
+        }
+        return error_info
+
 
 if __name__ == "__main__":
     # Ejemplo de uso de la función
